@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AadiSplit</title>
+<meta name="claude:search" content="An expense tracker and bill splitter for flatmates. Add people, log shared or personal spending, and see who owes whom in rupees. Dark design with a glowing ring and water-filling buttons. Similar to Splitwise.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1f;--card:#131a30;--line:#273154;--ink:#eef2ff;--mute:#98a3c7;--glow:#4cd6ff;--deep:#1f4fd8;--good:#55e6a5;--bad:#ff7d96;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Outfit,system-ui,sans-serif}
+.wrap{max-width:860px;margin:auto;padding:0 16px 48px}
+nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap;padding:14px 0}
+nav b{font-size:21px;font-weight:500;margin-right:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);padding:8px 10px;font:inherit;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--glow)}
+.hero{display:grid;place-items:center;text-align:center;overflow:hidden;border-radius:20px;height:360px;background:radial-gradient(circle,#14275c,#070b18 75%);position:relative}
+.ring{position:absolute;width:330px;height:330px;border-radius:50%;box-shadow:0 0 0 4px #d8f6ff,0 0 30px 10px var(--glow),inset 0 0 40px 8px var(--deep);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.hero div+div{position:relative;max-width:270px}
+.hero h1{font-weight:300;font-size:42px;line-height:1.15;overflow-wrap:anywhere}
+h2{font-weight:300;font-size:26px;margin:28px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+input,select{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:30px;padding:6px 12px}
+.chip input{width:auto}.chip input[type=number]{width:56px;padding:3px 6px}
+.btn{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--glow);background:transparent;color:var(--ink);border-radius:40px;padding:9px 22px;font:500 15px Outfit,system-ui,sans-serif;cursor:pointer}
+.btn::before,.btn::after{content:"";position:absolute;z-index:-1;left:0;width:200%;height:220%;top:110%;background:#005377;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q12.5 0 25 10T50 10T75 10T100 10V100H0Z'/%3E%3C/svg%3E") 0 0/50% 100% repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 10Q12.5 0 25 10T50 10T75 10T100 10V100H0Z'/%3E%3C/svg%3E") 0 0/50% 100% repeat-x;transition:top .6s ease;animation:flow 1.6s linear infinite}
+.btn::after{background:#00769e;opacity:.5;animation-duration:1.1s;animation-direction:reverse}
+.btn:hover::before,.btn:hover::after,.btn:focus-visible::before,.btn:focus-visible::after{top:40%}
+@keyframes flow{to{transform:translateX(-50%)}}
+.good{color:var(--good)}.bad{color:var(--bad)}.mute{color:var(--mute)}
+.bar{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--deep),var(--glow));margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;margin-top:10px}
+.day{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;min-height:52px;font:inherit;cursor:pointer;padding:2px;overflow:hidden}
+.day small{display:block;color:var(--glow);font-size:11px}.day.on{border-color:var(--glow);background:#005377}
+.pie{width:150px;height:150px;border-radius:50%;margin:auto}
+.cols{display:flex;gap:8px;align-items:flex-end;height:150px;text-align:center;font-size:12px}.cols>div{flex:1;min-width:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.btn{background:linear-gradient(180deg,#123a5c,#0c213d);border-color:#2b7fa8;color:#e6f8ff;box-shadow:inset 0 1px 0 #ffffff1f,0 4px 14px #00769e40;transition:border-color .3s,box-shadow .3s}
+.btn:hover,.btn:focus-visible{border-color:#7fdfff;box-shadow:inset 0 1px 0 #ffffff2b,0 0 18px #4cd6ff66}
+.btn[data-x],.btn[data-p]{background:linear-gradient(180deg,#2c1f3d,#1a142b);border-color:#8a4a68;color:#ffd5de;box-shadow:none}
+.tab{border:1px solid transparent;border-radius:30px;padding:7px 14px;transition:background .3s,color .3s}
+.tab:hover{color:var(--ink);background:#10294a}
+.tab.on{background:linear-gradient(180deg,#0b5f86,#073d5e);border-color:#3aa9d0;color:#fff;box-shadow:0 0 14px #4cd6ff40}
+.day:hover{border-color:#3aa9d0;background:#10294a}.day.on,.day.on:hover{background:linear-gradient(180deg,#0b5f86,#073d5e)}
+.btn:hover,.btn:focus-visible,.tab:hover,.tab:focus-visible,.day:hover,.day:focus-visible{border-color:#9be9ff;box-shadow:0 0 8px #7fdfff,0 0 22px #4cd6ffb3,0 0 40px #00769e80}
+.btn[data-x]:hover,.btn[data-p]:hover,.btn[data-x]:focus-visible,.btn[data-p]:focus-visible{border-color:#ffb3c4;box-shadow:0 0 8px #ff9db2,0 0 22px #ff7d9699}
+body{min-height:100vh}
+.wrap{max-width:none;width:100%;padding:0 clamp(16px,3vw,48px) 48px}
+.hero{height:auto;min-height:max(360px,72vh);padding:24px 0}
+.ring{width:min(560px,86vw,64vh);height:min(560px,86vw,64vh);min-width:300px;min-height:300px}
+</style></head><body><div class="wrap">
+<nav><b>AadiSplit</b><button class="tab" data-t="home">Overview</button><button class="tab" data-t="exp">Expenses</button><button class="tab" data-t="chart">Charts</button><button class="tab" data-t="cal">Calendar</button><button class="tab" data-t="ppl">People</button></nav>
+<p id="status" class="mute" role="status"></p><main id="app"></main></div>
+<script>
+let S={people:[],items:[],me:''},tab='home',sort='new',cat='All',armed='',edit='',q='',mode='shares',month='',day='';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('flatsplit')||'{}'))}catch(e){}
+const $=s=>document.querySelector(s),CATS=['Food','Groceries','Rent','Electricity','Internet','Travel','Other'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=p=>'₹'+(Math.abs(p)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+const nm=id=>esc((S.people.find(p=>p.id===id)||{}).name||'?');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let db=null,OLD=null,ready=!window.claude,chain=Promise.resolve();
+const known={people:new Map(),items:new Map()},raw={people:[],items:[]};
+const note=t=>{const el=document.getElementById('status');if(el)el.textContent=t};
+function save(){if(!db){try{localStorage.setItem('flatsplit',JSON.stringify(S))}catch(e){}return render()}
+try{localStorage.setItem('aadisplit-me',S.me)}catch(e){}
+for(const c of ['people','items']){const now=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
+for(const[id,j]of now)if(known[c].get(id)!==j)write(()=>db.doc(c+'/'+id).set(JSON.parse(j)));
+for(const id of known[c].keys())if(!now.has(id))write(()=>db.doc(c+'/'+id).delete());
+known[c]=now}render()}
+function write(op){chain=chain.then(op).then(()=>note('Shared with your flat'),()=>note('Could not save to the shared data. Check your internet, and that the owner gave you edit access, then reload.'))}
+function remote(){const okP=raw.people.filter(p=>valid({people:[p],items:[]}));
+S.people=okP.sort((a,b)=>a.id.localeCompare(b.id));
+S.items=raw.items.filter(x=>valid({people:okP,items:[x]}));
+for(const c of ['people','items'])known[c]=new Map(S[c].map(x=>[x.id,JSON.stringify(x)]));
+const f=document.querySelector('#f');
+if(f&&f.querySelectorAll('[name^=c_]').length===S.people.length){const x=document.createElement('div');x.innerHTML=exp();$('#list').innerHTML=x.querySelector('#list').innerHTML;return}
+const a=document.activeElement,key=a&&a.tagName==='INPUT'&&(a.id?'#'+a.id:a.name&&'[name="'+a.name+'"]'),val=key&&a.value;render();
+if(key&&$(key)){$(key).value=val;$(key).focus()}}
+async function connect(){if(!window.claude){note('Saved on this device only.');return}
+note('Loading shared data…');const timer=setTimeout(()=>note('Still trying to reach the shared data. Check your internet.'),10000);
+let d=null;try{d=await window.claude.use('db')}catch(e){}
+if(!d){clearTimeout(timer);ready=true;note('Shared data is not available here, so entries stay on this device only.');return render()}
+db=d;OLD={people:S.people,items:S.items};let me='';try{me=localStorage.getItem('aadisplit-me')||S.me}catch(e){}S={people:[],items:[],me};
+const got={};for(const c of ['people','items'])db.collection(c).onSnapshot(q=>{raw[c]=q.docs.map(x=>({...x.data()}));if(!q.metadata.fromCache)got[c]=1;
+if(got.people&&got.items){clearTimeout(timer);if(!ready)note('Shared with your flat');ready=true}if(ready)remote()},()=>{clearTimeout(timer);note('Lost access to the shared data. Reload the page.')})}
+// all amounts are stored in paise, so splits always add up exactly
+function shares(x){const k=Object.keys(x.split),w=k.reduce((a,i)=>a+x.split[i],0);let used=0,run=0;return k.map(i=>{run+=x.split[i];const v=Math.round(x.amt*run/w)-used;used+=v;return[i,v]})}
+function balances(){const b={};S.people.forEach(p=>b[p.id]=0);S.items.forEach(x=>{b[x.by]+=x.amt;shares(x).forEach(([i,v])=>b[i]-=v)});return b}
+function settle(b){const L=Object.entries(b).map(([i,v])=>({i,v})),out=[];for(;;){L.sort((a,c)=>a.v-c.v);const d=L[0],c=L[L.length-1];if(!d||d.v>=0||c.v<=0)return out;const v=Math.min(-d.v,c.v);out.push({from:d.i,to:c.i,v});d.v+=v;c.v-=v}}
+const opts=(a,sel)=>a.map(([v,t])=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`).join('');
+const people=()=>S.people.map(p=>[p.id,esc(p.name)]);
+const del=(k,id)=>`<button class="btn" data-${k}="${id}">${armed===id?'Tap again':'Delete'}</button>`;
+function home(){const b=balances(),m=b[S.me],plan=settle(b),spent=S.items.filter(x=>!x.paid);
+const head=!S.people.length?['Add your flatmates','Then log what you spend.']:m===undefined?[money(spent.reduce((a,x)=>a+x.amt,0)),'spent by the flat. Choose your name in People to see your balance.']:m>0?[money(m),'to take back from your flatmates']:m<0?[money(m),'you have to give']:['All settled','You owe nothing and nobody owes you.'];
+return `<div class="hero"><div class="ring"></div><div><h1 class="${m>0?'good':m<0?'bad':''}">${head[0]}</h1><p>${head[1]}</p><p style="margin-top:14px"><button class="btn" data-t="${S.people.length?'exp':'ppl'}">${S.people.length?'Add expense':'Add people'}</button></p></div></div>
+<h2>Who pays whom</h2>${plan.map(t=>`<div class="card row"><span>${nm(t.from)} gives ${nm(t.to)} <b>${money(t.v)}</b></span><span class="row"><input type="number" step="0.01" min="0.01" value="${t.v/100}" aria-label="Amount paid" style="width:110px"><button class="btn" data-pay="${t.from},${t.to}">Mark paid</button></span></div>`).join('')||'<p class="mute">Nothing to settle right now.</p>'}
+<h2>Balances</h2><div class="grid">${S.people.map(p=>`<div class="card">${esc(p.name)}<br><span class="${b[p.id]>0?'good':b[p.id]<0?'bad':'mute'}">${b[p.id]>0?'takes '+money(b[p.id]):b[p.id]<0?'gives '+money(b[p.id]):'settled'}</span></div>`).join('')}</div>
+<p style="margin-top:14px"><button class="btn" data-copy>Copy summary for group chat</button> <span id="err" class="mute"></span></p>`}
+function exp(){if(!S.people.length)return '<h2>Add people first</h2><button class="btn" data-t="ppl">Add people</button>';
+const list=S.items.filter(x=>(cat==='All'||x.cat===cat)&&x.title.toLowerCase().includes(q.toLowerCase())).sort((a,c)=>sort==='high'?c.amt-a.amt:sort==='old'?a.date.localeCompare(c.date):c.date.localeCompare(a.date));
+const E=S.items.find(x=>x.id===edit),sel=p=>!E||p.id in E.split;
+return `<h2>${E?'Edit expense':'New expense'}</h2><form class="card" id="f"><div class="grid"><input name="title" placeholder="What was it for?" value="${E?esc(E.title):''}" required><input name="amt" type="number" min="0.01" step="0.01" placeholder="Amount in ₹" value="${E?E.amt/100:''}" required><select name="by" aria-label="Paid by">${opts(people().map(([i,n])=>[i,'Paid by '+n]),E?E.by:S.me)}</select><select name="cat" aria-label="Category">${opts(CATS.map(c=>[c,c]),E&&E.cat)}</select><input name="date" type="date" value="${E?E.date:today()}" required></div>
+<p class="mute" style="margin:12px 0 6px">Split between (for a personal expense, tick only yourself)</p><select name="mode" id="mode">${opts([['shares','By shares (1 each is equal, 2 is double)'],['exact','By exact ₹ amounts']],mode)}</select><div class="chips">${S.people.map(p=>`<label class="chip"><input type="checkbox" name="c_${p.id}" ${sel(p)?'checked':''}>${esc(p.name)}<input type="number" name="w_${p.id}" value="${E&&p.id in E.split?(mode==='exact'?E.split[p.id]/100:E.split[p.id]):mode==='exact'?'':1}" min="0" step="any" aria-label="Share or amount"></label>`).join('')}</div><button class="btn">${E?'Save changes':'Save expense'}</button> ${E?'<button type="button" class="btn" data-cancel>Cancel</button>':''} <span id="err" class="bad"></span></form>
+<h2>History</h2><div class="grid"><input id="q" placeholder="Search expenses" value="${esc(q)}"><select id="sort" aria-label="Sort">${opts([['new','Newest first'],['old','Oldest first'],['high','Highest amount']],sort)}</select><select id="cat" aria-label="Filter">${opts(['All',...CATS,'Payment'].map(c=>[c,c]),cat)}</select></div>
+<div id="list">${list.map(x=>`<div class="card row"><div><b>${esc(x.title)}</b> ${money(x.amt)}<div class="mute">${x.date}, ${x.cat}, paid by ${nm(x.by)}<br>${shares(x).map(([i,v])=>nm(i)+' '+money(v)).join(', ')}</div></div><span>${x.paid?'':`<button class="btn" data-edit="${x.id}">Edit</button> `}${del('x',x.id)}</span></div>`).join('')||'<p class="mute" style="margin-top:10px">Nothing here yet.</p>'}</div>`}
+const COL=['#4cd6ff','#55e6a5','#ffc857','#ff7d96','#a78bfa','#ff9f5a','#8b9bb4'];
+const sum=a=>a.reduce((t,x)=>t+x.amt,0),spend=()=>S.items.filter(x=>!x.paid),ym=()=>month||today().slice(0,7);
+const nav=()=>`<div class="row" style="margin-top:20px"><button class="btn" data-m="-1">Previous</button><b>${new Date(ym()+'-15').toLocaleString('en-IN',{month:'long',year:'numeric'})}</b><button class="btn" data-m="1">Next</button></div>`;
+const shift=(m,n)=>{const[y,k]=m.split('-').map(Number),d=new Date(Date.UTC(y,k-1+n,1));return d.toISOString().slice(0,7)};
+function chart(){const list=spend().filter(x=>x.date.startsWith(ym())),total=sum(list);let at=0;
+const tot=CATS.map((c,i)=>({c,i,v:sum(list.filter(x=>x.cat===c))})).filter(t=>t.v);
+const stops=tot.map(t=>{const from=at;at+=t.v/total*100;return `${COL[t.i]} ${from}% ${at}%`});
+const six=[-5,-4,-3,-2,-1,0].map(n=>shift(ym(),n)).map(m=>({m,v:sum(spend().filter(x=>x.date.startsWith(m)))})),max=Math.max(1,...six.map(t=>t.v));
+const paidBy=S.people.map(p=>`<div class="row"><span>${esc(p.name)}</span><span>${money(sum(list.filter(x=>x.by===p.id)))}</span></div>`).join('');
+return `${nav()}<div class="card"><p>Total spent: <b>${money(total)}</b></p>${total?`<div class="pie" role="img" aria-label="Spending by category" style="background:conic-gradient(${stops})"></div>`:'<p class="mute">No expenses this month.</p>'}${tot.map(t=>`<div class="row"><span><i class="dot" style="background:${COL[t.i]}"></i>${t.c}</span><span>${money(t.v)}</span></div>`).join('')}</div>
+<h2>Last 6 months</h2><div class="card cols">${six.map(t=>`<div>${t.v?money(t.v):''}<div style="height:${t.v/max*100}px;background:#00769e;border-radius:6px 6px 0 0"></div>${new Date(t.m+'-15').toLocaleString('en-IN',{month:'short'})}</div>`).join('')}</div>
+<h2>Who paid this month</h2><div class="card">${paidBy||'<p class="mute">Add people first.</p>'}</div>`}
+function cal(){const m=ym(),[y,k]=m.split('-').map(Number),first=new Date(y,k-1,1).getDay(),n=new Date(y,k,0).getDate();let cells=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<span class="mute">${d}</span>`).join('')+'<span></span>'.repeat(first);
+for(let i=1;i<=n;i++){const d=m+'-'+String(i).padStart(2,'0'),v=sum(spend().filter(x=>x.date===d));cells+=`<button class="day${d===day?' on':''}" data-day="${d}">${i}<small>${v?'₹'+Math.round(v/100):''}</small></button>`}
+const sel=S.items.filter(x=>x.date===day);
+return `${nav()}<div class="cal">${cells}</div><h2>${day||'Tap a date'}</h2>${sel.map(x=>`<div class="card row"><span>${esc(x.title)}, paid by ${nm(x.by)}</span><b>${money(x.amt)}</b></div>`).join('')||(day?'<p class="mute">Nothing on this date.</p>':'')}`}
+function ppl(){return `<h2>Flatmates</h2><form class="card row" id="p"><input name="n" placeholder="Name" maxlength="30" required style="flex:1;min-width:150px"><button class="btn">Add person</button></form><p id="err" class="bad"></p>
+${S.people.length?`<div class="card">Which one is you?<select id="me">${opts([['','Choose your name'],...people()],S.me)}</select></div>`:''}
+${S.people.map(p=>`<div class="card row"><span>${esc(p.name)}</span>${del('p',p.id)}</div>`).join('')}
+${OLD&&OLD.items.length&&!S.people.length?'<div class="card"><p>You have earlier entries on this device.</p><button class="btn" data-move>Share them with the flat</button></div>':''}
+<h2>Backup</h2><div class="card"><p class="mute">Copy your backup and keep it somewhere safe. To restore, paste it here. Restoring replaces current data, for everyone in a shared flat.</p><textarea id="bk" rows="3" aria-label="Backup text"></textarea><button class="btn" data-backup>Copy backup</button> <button class="btn" data-restore>${armed==='restore'?'Tap again':'Restore'}</button> <span id="msg" class="mute"></span></div>`}
+function valid(d){try{const ids=new Set(d.people.map(p=>p.id));return d.people.every(p=>/^\w+$/.test(p.id)&&typeof p.name==='string')&&d.items.every(x=>/^\w+$/.test(x.id)&&typeof x.title==='string'&&Number.isInteger(x.amt)&&x.amt>0&&ids.has(x.by)&&[...CATS,'Payment'].includes(x.cat)&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&Object.keys(x.split).length&&Object.entries(x.split).every(([i,w])=>ids.has(i)&&w>0))}catch(e){return false}}
+const copy=(t,ok,el)=>{const no=()=>{el.textContent='Copy was blocked. Select this text: '+t};try{navigator.clipboard.writeText(t).then(()=>el.textContent=ok,no)}catch(e){no()}}
+function render(){$('#app').innerHTML=ready?{home,exp,chart,cal,ppl}[tab]():'';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.t===tab))}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+if(d.t){tab=d.t;armed='';edit='';mode='shares';render()}
+else if(d.pay){const[f,to]=d.pay.split(','),v=Math.round(t.parentNode.querySelector('input').value*100);if(!(v>0))return;S.items.push({id:uid(),title:'Settlement',amt:v,by:f,split:{[to]:1},cat:'Payment',date:today(),paid:true});save()}
+else if(d.edit){edit=d.edit;mode=S.items.find(x=>x.id===edit).mode||'shares';render();scrollTo(0,0)}
+else if('cancel'in d){edit='';mode='shares';render()}
+else if(d.m){month=shift(ym(),+d.m);day='';render()}
+else if(d.day){day=d.day;render()}
+else if('copy'in d){const b=balances();copy('AadiSplit\n'+(settle(b).map(t=>`${(S.people.find(p=>p.id===t.from)).name} gives ${(S.people.find(p=>p.id===t.to)).name} ${money(t.v)}`).join('\n')||'All settled'),'Copied',$('#err'))}
+else if('backup'in d){$('#bk').value=JSON.stringify(S);$('#bk').select();copy($('#bk').value,'Copied',$('#msg'))}
+else if('restore'in d){const text=$('#bk').value;let v;try{v=JSON.parse(text)}catch(e){}if(!valid(v)){$('#msg').textContent='That is not a valid AadiSplit backup.';return}if(armed!=='restore'){armed='restore';t.textContent='Tap again';return}S={people:v.people,items:v.items,me:v.me||''};armed='';save()}
+else if('move'in d){S.people=OLD.people;S.items=OLD.items;save()}
+else if(d.x||d.p){const id=d.x||d.p;if(d.p&&S.items.some(x=>x.by===id||id in x.split)){$('#err').textContent='This person is part of saved expenses. Delete those first.';return}
+if(armed!==id){armed=id;render();return}
+if(d.x)S.items=S.items.filter(x=>x.id!==id);else{S.people=S.people.filter(p=>p.id!==id);if(S.me===id)S.me=''}save()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='sort'){sort=e.target.value;render()}if(i==='cat'){cat=e.target.value;render()}if(i==='mode'){mode=e.target.value;e.target.form.querySelectorAll('input[type=number][name^=w_]').forEach(n=>n.value=mode==='exact'?'':1)}if(i==='me'){S.me=e.target.value;save()}});
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;q=e.target.value;const x=document.createElement('div');x.innerHTML=exp();$('#list').innerHTML=x.querySelector('#list').innerHTML});
+document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);
+if(e.target.id==='p'){const n=f.get('n').trim();if(!n)return;if(S.people.some(p=>p.name.toLowerCase()===n.toLowerCase())){$('#err').textContent='That name is already added.';return}const id=uid();S.people.push({id,name:n});if(!S.me)S.me=id;save();$('#p input').focus();return}
+const split={};S.people.forEach(p=>{if(f.get('c_'+p.id)){const w=+f.get('w_'+p.id);if(w>0)split[p.id]=mode==='exact'?Math.round(w*100):w}});const amt=Math.round(f.get('amt')*100);
+if(mode==='exact'&&Object.values(split).reduce((a,v)=>a+v,0)!==amt){$('#err').textContent='The exact amounts must add up to the total.';return}
+if(!Object.keys(split).length||amt<1){$('#err').textContent='Enter an amount and tick at least one person.';return}
+const item={id:edit||uid(),title:f.get('title').trim()||'Expense',amt,by:f.get('by'),split,mode,cat:f.get('cat'),date:f.get('date')};const at=S.items.findIndex(x=>x.id===edit);if(at<0)S.items.push(item);else S.items[at]=item;edit='';mode='shares';save()});
+render();connect();
+</script></body></html>
